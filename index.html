@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login Form — नमुना</title>
+  <style>
+    /* सोपी, आधुनिक स्टाइलिंग */
+    :root{
+      --bg:#f3f6fb;
+      --card:#ffffff;
+      --accent:#2b6cb0;
+      --muted:#6b7280;
+      --error:#e53e3e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,'Segoe UI',Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg, var(--bg), #eef4fb 120%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      padding:20px;
+    }
+    .card{
+      width:100%;
+      max-width:420px;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 6px 24px rgba(20,30,60,0.08);
+      padding:28px;
+    }
+    h1{
+      margin:0 0 8px 0;
+      font-size:20px;
+    }
+    p.lead{
+      margin:0 0 18px 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    label{
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:#111827;
+    }
+    .field{
+      margin-bottom:14px;
+    }
+    input[type="email"],
+    input[type="password"]{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #e6e9ef;
+      border-radius:8px;
+      font-size:15px;
+      outline:none;
+    }
+    input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(43,108,176,0.08);
+    }
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .checkbox{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+    button{
+      width:100%;
+      padding:10px 12px;
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .help{
+      margin-top:10px;
+      font-size:13px;
+      color:var(--muted);
+      text-align:center;
+    }
+    .toggle-pass{
+      background:none;
+      border:0;
+      cursor:pointer;
+      padding:6px;
+      font-size:13px;
+      color:var(--accent);
+    }
+    .error{
+      color:var(--error);
+      font-size:13px;
+      margin-top:6px;
+    }
+    @media (max-width:460px){
+      .card{padding:20px}
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="login-heading">
+    <h1 id="login-heading">साइन इन करा</h1>
+    <p class="lead">कृपया तुमचे ई-मेल आणि पासवर्ड टाका.</p>
+
+    <form id="loginForm" action="/login" method="post" novalidate>
+      <!-- email -->
+      <div class="field">
+        <label for="email">ई-मेल</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required
+               aria-describedby="emailHelp" autocomplete="username">
+        <div id="emailHelp" class="error" aria-live="polite"></div>
+      </div>
+
+      <!-- password -->
+      <div class="field">
+        <label for="password">पासवर्ड</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="password" name="password" type="password" placeholder="तुमचा पासवर्ड" required
+                 minlength="6" autocomplete="current-password" style="flex:1;">
+          <button type="button" class="toggle-pass" id="togglePass" aria-pressed="false" aria-label="पासवर्ड दाखवा/लपवा">दाखवा</button>
+        </div>
+        <div id="passwordHelp" class="error" aria-live="polite"></div>
+      </div>
+
+      <!-- remember + forgot -->
+      <div class="row" style="margin-bottom:16px;">
+        <label class="checkbox">
+          <input id="remember" name="remember" type="checkbox" value="1" aria-label="लक्षात ठेवणे">
+          लक्षात ठेवा मला
+        </label>
+        <div style="font-size:13px">
+          <a href="/forgot" style="color:var(--accent); text-decoration:none;">पासवर्ड विसरलात?</a>
+        </div>
+      </div>
+
+      <div>
+        <button id="submitBtn" type="submit">साइन इन</button>
+      </div>
+
+      <p class="help">नवीन आहात? <a href="/signup" style="color:var(--accent); text-decoration:none;">नोंदणी करा</a></p>
+    </form>
+  </main>
+
+  <script>
+    // छोट्या JS बरोबर client-side validation आणि पासवर्ड दर्शवणे/लपवणे
+    (function(){
+      const form = document.getElementById('loginForm');
+      const email = document.getElementById('email');
+      const password = document.getElementById('password');
+      const emailHelp = document.getElementById('emailHelp');
+      const passwordHelp = document.getElementById('passwordHelp');
+      const toggle = document.getElementById('togglePass');
+
+      // पासवर्ड दाखवा/लपवा
+      toggle.addEventListener('click', () => {
+        const showing = password.type === 'text';
+        password.type = showing ? 'password' : 'text';
+        toggle.textContent = showing ? 'दाखवा' : 'लपवा';
+        toggle.setAttribute('aria-pressed', String(!showing));
+      });
+
+      // साधी ई-मेल तपासणी (regex)
+      function validEmail(v){
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      }
+
+      form.addEventListener('submit', (e) => {
+        // क्लियर करा
+        emailHelp.textContent = '';
+        passwordHelp.textContent = '';
+
+        let ok = true;
+
+        if(!email.value.trim()){
+          emailHelp.textContent = 'ई-मेल आवश्यक आहे.';
+          ok = false;
+        } else if(!validEmail(email.value.trim())){
+          emailHelp.textContent = 'कृपया वैध ई-मेल द्या.';
+          ok = false;
+        }
+
+        if(!password.value){
+          passwordHelp.textContent = 'पासवर्ड आवश्यक आहे.';
+          ok = false;
+        } else if(password.value.length < 6){
+          passwordHelp.textContent = 'पासवर्ड किमान 6 अक्षरे असावीत.';
+          ok = false;
+        }
+
+        if(!ok){
+          e.preventDefault(); // सबमिशन थांबवा
+          // फोकस वापरकर्त्याला पहिल्या चुकीच्या फील्डवर पाठवा
+          if(emailHelp.textContent) email.focus();
+          else password.focus();
+        } else {
+          // लक्षात ठेवा: येथे form सर्व्हरकडे POST होईल. 
+          // तुम्हाला AJAX/Fetch वापरायचे असल्यास, इथे तो कोड वापरा आणि e.preventDefault() ठेवा.
+        }
+      });
+
+      // इनपुटवर रिअल-टाइम एरर क्लिअरिंग
+      email.addEventListener('input', () => { emailHelp.textContent = ''; });
+      password.addEventListener('input', () => { passwordHelp.textContent = ''; });
+
+    })();
+  </script>
+</body>
+</html>
